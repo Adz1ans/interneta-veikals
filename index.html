@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ezīša Zeķītes</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background-color: #faf7f2;
+    color: #222;
+}
+
+.nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 24px;
+    background: white;
+}
+
+.nav__links {
+    display: flex;
+    gap: 12px;
+    list-style: none;
+}
+
+.nav__link a {
+    text-decoration: none;
+    color: #888;
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+
+.nav__link--active a {
+    background: #b5622a;
+    color: white;
+}
+
+main {
+    padding: 24px;
+}
+
+/* FORM */
+.product-form-card {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 24px;
+}
+
+.product-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.product-form input {
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+.product-form button {
+    grid-column: span 2;
+    background: #b5622a;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* GRID */
+#product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+/* CARD */
+.card {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+.card__content {
+    padding: 10px;
+}
+
+.delete-btn {
+    margin-top: 10px;
+    background: red;
+    color: white;
+    border: none;
+    padding: 6px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+</style>
+
+</head>
+<body>
+
+<nav class="nav">
+    <strong>Ezīša Zeķītes</strong>
+</nav>
+
+<main>
+    <h1>Produkti</h1>
+
+    <section class="product-form-card">
+        <form class="product-form" id="product-form">
+            <input id="name" placeholder="Nosaukums" required>
+            <input id="image" placeholder="Attēla saite" required>
+            <input id="count" type="number" placeholder="Daudzums" required>
+            <input id="price" type="number" placeholder="Cena" required>
+            <button type="submit">Pievienot</button>
+        </form>
+    </section>
+
+    <div id="product-grid"></div>
+</main>
+
+<script>
+let products = JSON.parse(localStorage.getItem("products")) || [];
+
+function save() {
+    localStorage.setItem("products", JSON.stringify(products));
+}
+
+function render() {
+    const grid = document.getElementById("product-grid");
+    grid.innerHTML = "";
+
+    products.forEach((p, index) => {
+        const div = document.createElement("div");
+        div.className = "card";
+
+        div.innerHTML = `
+            <img src="${p.image}" alt="${p.name}">
+            <div class="card__content">
+                <h3>${p.name}</h3>
+                <p>${p.price} €</p>
+                <p>Daudzums: ${p.count}</p>
+                <button class="delete-btn" onclick="removeProduct(${index})">Dzēst</button>
+            </div>
+        `;
+
+        grid.appendChild(div);
+    });
+}
+
+function removeProduct(index) {
+    products.splice(index, 1);
+    save();
+    render();
+}
+
+document.getElementById("product-form").addEventListener("submit", e => {
+    e.preventDefault();
+
+    const product = {
+        name: document.getElementById("name").value,
+        image: document.getElementById("image").value,
+        count: document.getElementById("count").value,
+        price: document.getElementById("price").value
+    };
+
+    products.push(product);
+    save();
+    render();
+    e.target.reset();
+});
+
+render();
+</script>
+
+</body>
+</html>
